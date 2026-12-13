@@ -1,0 +1,15 @@
+langchain
+langchain-core
+langchain-community
+langchain-aws
+langchain-openrouter
+langchain-huggingface
+
+pydantic
+tavily-python
+beautifulsoup4
+requests
+lxml
+python-dotenv
+fastapi
+uvicorn[standard]
