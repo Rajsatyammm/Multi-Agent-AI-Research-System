@@ -1,12 +1,10 @@
 from langchain.agents import create_agent
-from langchain_openrouter import ChatOpenRouter
 from langchain_core.prompts import PromptTemplate
-from langchain_core.output_parsers import StrOutputParser, PydanticOutputParser
+from langchain_core.output_parsers import StrOutputParser, PydanticOutputParser, JsonOutputParser
 from pydantic import BaseModel, Field
 from typing import List
 from tools.tools import scrape_url, web_search
-from factory.provider_factory import ProviderFactory
-from langchain_aws import ChatBedrockConverse
+from factory.provider_factory import ModelProviderFactory
 from enums.supported_provider import SupportedProvider
 import os
 
@@ -27,24 +25,25 @@ class AppResource():
         current_provider_name = os.getenv("CURRENT_ACTIVE_PROVIDER")
         if (len(current_provider_name)) == 0:
             raise Exception("No Model Provider selected, please add it in environment as Key CURRENT_ACTIVE_PROVIDER")
-        provider = ProviderFactory.get_provider(SupportedProvider.value(current_provider_name))
+        provider = ModelProviderFactory.get_provider(SupportedProvider.value(current_provider_name))
         model = provider.initialize()
         self.critic = model.critic
         self.writer = model.writer
         
 
 resource = AppResource()
-model = ChatBedrockConverse(
-    model=os.getenv("AWS_DEFAULT_MODEL"),
-    streaming=False
-)
+current_model_provider_name = os.getenv("CURRENT_DEFAULT_ACTIVE_MODEL", "aws")
+MODEL_NAME = f"{os.getenv("AWS_MODEL_PREFIX")}{os.getenv("DEFAULT_MODEL_PREFIX")}"
+provider = ModelProviderFactory.get_provider(SupportedProvider.value(current_model_provider_name))
+model = provider.create_model(model=os.getenv(MODEL_NAME))
+
 str_parser = StrOutputParser()
 writer_pydantic_parser = PydanticOutputParser(pydantic_object=WriterPromptOutput)
 critic_pydantic_parser = PydanticOutputParser(pydantic_object=CriticPromptOutput)
 
 def build_search_agent():
     return create_agent(
-        model=model, 
+        model=model,
         tools=[web_search]
     )
 
@@ -66,7 +65,7 @@ writer_prompt = PromptTemplate(
     partial_variables={"structure": writer_pydantic_parser.get_format_instructions()}
 )
 
-writer_chain = writer_prompt | resource.writer | str_parser
+writer_chain = writer_prompt | resource.writer
 
 critic_prompt = PromptTemplate(
     template="""
@@ -79,4 +78,4 @@ critic_prompt = PromptTemplate(
     partial_variables={"structure": critic_pydantic_parser.get_format_instructions()}
 )
 
-critic_chain = critic_prompt | resource.critic | str_parser
+critic_chain = critic_prompt | resource.critic | critic_pydantic_parser

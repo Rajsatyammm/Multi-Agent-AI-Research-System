@@ -7,7 +7,16 @@ import os
 _ = load_dotenv()
 
 class OpenRouterProvider(BaseProviderConfiguration):
-    def initialize(self) -> Model:
+
+    @staticmethod
+    def create_model(model: str):
+        return ChatOpenRouter(
+            model=model,
+            max_tokens=int(os.getenv("MAX_OUTPUT_TOKEN"))
+        )
+
+    @staticmethod
+    def initialize() -> Model:
         model_prefix = os.getenv("OPENROUTER_MODEL_PREFIX", "OPENROUTER_")
         writer_model_name =  os.getenv("WRITER_MODEL")
         if len(writer_model_name) == 0:
@@ -19,13 +28,7 @@ class OpenRouterProvider(BaseProviderConfiguration):
             raise Exception("Critic Model name is required, please add it in environment as Key CRITIC_LLM_MODEL_NAME")
         critic_model_name = model_prefix + critic_model_name
     
-        writer = ChatOpenRouter(
-            model=writer_model_name,
-            max_tokens=int(os.getenv("MAX_OUTPUT_TOKEN"))
-        )
+        writer = OpenRouterProvider.create_model(writer_model_name)
+        critic = OpenRouterProvider.create_model(critic_model_name)
 
-        critic = ChatOpenRouter(
-            model=critic_model_name,
-            max_tokens=int(os.getenv("MAX_OUTPUT_TOKEN"))
-        )
         return Model(writer=writer, critic=critic)

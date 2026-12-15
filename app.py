@@ -1,7 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from pydantic import BaseModel, Field, field_validator
-
-from pipeline import run_research_pipeline
+from research import start_research
 
 app = FastAPI(title="Multi-Agent AI Research System")
 
@@ -30,6 +29,7 @@ def home() -> dict:
         "message": "Welcome to AI Research Agent"
     }
 
-@app.post("/research")
-def research(request: ResearchRequest) -> dict:
-    return run_research_pipeline(request.topic)
+@app.get("/research")
+def research(request: ResearchRequest = Query(...)) -> dict:
+    return start_research(request.topic)
+    

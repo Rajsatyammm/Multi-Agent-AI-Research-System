@@ -7,7 +7,18 @@ import os
 _ = load_dotenv()
 
 class AWSProvider(BaseProviderConfiguration):
-    def initialize(self) -> Model:
+
+    @staticmethod
+    def create_model(model: str):
+        return ChatBedrockConverse(
+            model=model,
+            region_name=os.getenv("AWS_DEFAULT_REGION"),
+            max_tokens=int(os.getenv("MAX_OUTPUT_TOKEN")),
+            disable_streaming=False if int(os.getenv("STREAMING")) == 0 else True
+        )
+
+    @staticmethod
+    def initialize() -> Model:
 
         aws_model_prefix = os.getenv("AWS_MODEL_PREFIX", "AWS_")
         writer_model_name =  os.getenv("WRITER_MODEL")
@@ -20,15 +31,7 @@ class AWSProvider(BaseProviderConfiguration):
             raise Exception("Critic Model name is required, please add it in environment as Key CRITIC_LLM_MODEL_NAME")
         critic_model_name = f"{aws_model_prefix}{critic_model_name}"
         
-        writer = ChatBedrockConverse(
-            model=writer_model_name,
-            max_tokens=int(os.getenv("MAX_OUTPUT_TOKEN")),
-            streaming=False if int(os.getenv("STREAMING")) == 0 else True
-        )
-        
-        critic = ChatBedrockConverse(
-            model=critic_model_name,
-            max_tokens=int(os.getenv("MAX_OUTPUT_TOKEN")),
-            streaming=False if int(os.getenv("STREAMING")) == 0 else True
-        )
+        writer = AWSProvider.create_model(model=writer_model_name)
+        critic = AWSProvider.create_model(model=critic_model_name)
+
         return Model(critic=critic, writer=writer)

@@ -1,0 +1,47 @@
+
+services:
+  ai-research-system:
+    build:
+      context: .
+    environment:
+      # Provider Configuration
+      CURRENT_ACTIVE_PROVIDER: ${CURRENT_ACTIVE_PROVIDER:-AWS_}
+
+      # OpenRouter
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+
+      # AWS Bedrock
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      AWS_DEFAULT_MODEL: ${AWS_DEFAULT_MODEL:-}
+
+      # Tavily
+      TAVILY_API_KEY: ${TAVILY_API_KEY:?Set TAVILY_API_KEY in .env}
+      TAVILY_MAX_RESULTS: ${TAVILY_MAX_RESULTS:-5}
+
+      # Model Configuration
+      MAX_OUTPUT_TOKEN: ${MAX_OUTPUT_TOKEN:-200}
+      STREAMING: ${STREAMING:-1}
+
+      # Model Prefix
+      AWS_MODEL_PREFIX: ${AWS_MODEL_PREFIX:-AWS_}
+      OPENROUTER_MODEL_PREFIX: ${OPENROUTER_MODEL_PREFIX:-OPENROUTER_}
+
+      # Generic Model Names
+      WRITER_MODEL: ${WRITER_MODEL:-WRITER_LLM_MODEL_NAME}
+      CRITIC_MODEL: ${CRITIC_MODEL:-CRITIC_LLM_MODEL_NAME}
+
+      # AWS Models
+      AWS_WRITER_LLM_MODEL_NAME: ${AWS_WRITER_LLM_MODEL_NAME:?Set AWS_WRITER_LLM_MODEL_NAME}
+      AWS_CRITIC_LLM_MODEL_NAME: ${AWS_CRITIC_LLM_MODEL_NAME:?Set AWS_CRITIC_LLM_MODEL_NAME}
+
+      # OpenRouter Models
+      OPENROUTER_WRITER_LLM_MODEL_NAME: ${OPENROUTER_WRITER_LLM_MODEL_NAME:-}
+      OPENROUTER_CRITIC_LLM_MODEL_NAME: ${OPENROUTER_CRITIC_LLM_MODEL_NAME:-}
+
+      # Application
+      PORT: ${PORT:-8000}
+
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+
+    restart: unless-stopped
